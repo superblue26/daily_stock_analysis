@@ -6,6 +6,7 @@ import asyncio
 import datetime
 from pathlib import Path
 from email.utils import format_datetime
+from xml.sax.saxutils import escape
 import urllib.request
 from openai import OpenAI
 import edge_tts
@@ -191,8 +192,10 @@ for f in mp3_files:
     item_url = f"{podcast_base}/{f.name}"
     items_xml.append(
         f"""    <item>
-      <title>{ep_title}</title>
+      <title>{escape(ep_title)}</title>
+      <link>{base_url_pages}/</link>
       <description>美股宽基、AI 链、马斯克系、港股/QDII 中长线复盘与盘前新闻精读。</description>
+      <itunes:author>DSA Research</itunes:author>
       <pubDate>{pub_rfc822}</pubDate>
       <enclosure url="{item_url}" length="{size_bytes}" type="audio/mpeg" />
       <guid>{item_url}</guid>
@@ -203,16 +206,23 @@ rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
     <title>DSA 每日投研 · 收盘与盘前双播</title>
-    <link>{podcast_base}/podcast.xml</link>
+    <link>{base_url_pages}/</link>
     <description>美股收盘复盘与开盘前新闻双档播客，聚焦美股宽基、AI、马斯克系及中长线投资意见。</description>
     <language>zh-cn</language>
     <itunes:author>DSA Research</itunes:author>
+    <itunes:owner>
+      <itunes:name>DSA Research</itunes:name>
+    </itunes:owner>
+    <itunes:type>episodic</itunes:type>
     <itunes:explicit>false</itunes:explicit>
+    <itunes:category text="Business">
+      <itunes:category text="Investing" />
+    </itunes:category>
     <itunes:image href="{cover_url}" />
     <image>
       <url>{cover_url}</url>
       <title>DSA 每日投研 · 收盘与盘前双播</title>
-      <link>{podcast_base}/podcast.xml</link>
+      <link>{base_url_pages}/</link>
     </image>
 {chr(10).join(items_xml)}
   </channel>
